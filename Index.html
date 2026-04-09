@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Conceptual de Python</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .animate-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Icon Component to handle Lucide icons in CDN version
+        const Icon = ({ name, size = 20, className = "" }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size }} className={className}></i>;
+        };
+
+        const Node = ({ title, iconName, children, defaultOpen = false, colorClass = "blue" }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+
+            const colors = {
+                blue: "bg-blue-50 border-blue-200 text-blue-800 hover:bg-blue-100",
+                green: "bg-green-50 border-green-200 text-green-800 hover:bg-green-100",
+                purple: "bg-purple-50 border-purple-200 text-purple-800 hover:bg-purple-100",
+                orange: "bg-orange-50 border-orange-200 text-orange-800 hover:bg-orange-100",
+                red: "bg-red-50 border-red-200 text-red-800 hover:bg-red-100",
+                cyan: "bg-cyan-50 border-cyan-200 text-cyan-800 hover:bg-cyan-100",
+                indigo: "bg-indigo-50 border-indigo-200 text-indigo-800 hover:bg-indigo-100"
+            };
+
+            return (
+                <div className="flex flex-col ml-4 mt-2">
+                    <div 
+                        onClick={() => setIsOpen(!isOpen)}
+                        className={`flex items-center p-3 border rounded-xl cursor-pointer transition-all duration-200 shadow-sm ${colors[colorClass]} w-fit min-w-[200px] group`}
+                    >
+                        <div className="mr-3 flex items-center">
+                            {iconName && <Icon name={iconName} className="opacity-80" />}
+                        </div>
+                        <span className="font-bold text-sm uppercase tracking-wider flex-grow">{title}</span>
+                        <div className="ml-2 flex items-center">
+                            {isOpen ? <Icon name="chevron-down" size={18} /> : <Icon name="chevron-right" size={18} />}
+                        </div>
+                    </div>
+                    
+                    {isOpen && children && (
+                        <div className="border-l-2 border-slate-200 ml-6 mt-1 pl-4 animate-in">
+                            {children}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const Leaf = ({ label, detail, code, type = "info" }) => {
+            const typeConfig = {
+                info: { icon: "info", color: "text-blue-500" },
+                success: { icon: "check-circle-2", color: "text-green-500" },
+                warning: { icon: "alert-circle", color: "text-orange-500" },
+                code: { icon: "code", color: "text-purple-500" },
+                bolt: { icon: "zap", color: "text-yellow-500" }
+            };
+
+            return (
+                <div className="mt-2 p-2 bg-white border border-slate-100 rounded-lg shadow-sm max-w-md">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Icon name={typeConfig[type].icon} size={14} className={typeConfig[type].color} />
+                        <span className="font-semibold text-slate-700 text-sm">{label}</span>
+                    </div>
+                    {detail && <p className="text-xs text-slate-500 ml-5 mb-1 leading-relaxed">{detail}</p>}
+                    {code && (
+                        <code className="block bg-slate-800 text-slate-100 text-[10px] p-1.5 rounded ml-5 font-mono">
+                            {code}
+                        </code>
+                    )}
+                </div>
+            );
+        };
+
+        const App = () => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, []);
+
+            return (
+                <div className="min-h-screen p-4 md:p-8">
+                    <div className="max-w-5xl mx-auto">
+                        <header className="mb-10 text-center">
+                            <h1 className="text-3xl font-extrabold text-slate-800 mb-2 tracking-tight">
+                                MAPA CONCEPTUAL: PYTHON BÁSICO
+                            </h1>
+                            <p className="text-slate-500 text-sm max-w-lg mx-auto">
+                                Guía técnica interactiva. Haz clic en los nodos para explorar los conceptos.
+                            </p>
+                        </header>
+
+                        <div className="relative">
+                            <div className="flex justify-center mb-12">
+                                <div className="bg-slate-900 text-white p-5 rounded-2xl shadow-xl border-4 border-white flex flex-col items-center scale-110 z-10">
+                                    <Icon name="code" size={32} className="mb-2 text-blue-400" />
+                                    <h2 className="text-xl font-black">FUNDAMENTOS PYTHON</h2>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative">
+                                <div className="space-y-4">
+                                    <Node title="Tipos de Datos" iconName="database" colorClass="blue" defaultOpen={true}>
+                                        <Node title="Numéricos" colorClass="cyan">
+                                            <Leaf label="Integers (int)" detail="Números sin decimales." code="edad = 25" />
+                                            <Leaf label="Floats (float)" detail="Números con decimales." code="precio = 19.99" />
+                                        </Node>
+                                        <Node title="Texto" colorClass="cyan">
+                                            <Leaf label="Strings (str)" detail="Cadenas de texto entre comillas." code='saludo = "Hola Mundo"' />
+                                        </Node>
+                                        <Node title="Lógicos" colorClass="cyan">
+                                            <Leaf label="Booleans (bool)" detail="Valores de verdad: True o False." code="es_valido = True" />
+                                        </Node>
+                                    </Node>
+                                    <Node title="Funciones Básicas" iconName="terminal" colorClass="orange">
+                                        <Leaf label="print()" detail="Muestra datos en la consola." code='print("Hola")' />
+                                        <Leaf label="type()" detail="Identifica el tipo de dato de un valor." code="type(10)" />
+                                    </Node>
+                                </div>
+
+                                <div className="space-y-4">
+                                    <Node title="Variables (Contenedores)" iconName="variable" colorClass="green">
+                                        <Node title="Concepto" colorClass="green">
+                                            <Leaf label="Asignación (=)" detail="Acción de guardar un valor en un nombre." code="x = 5" type="bolt" />
+                                            <Leaf label="Sobreescritura" detail="El valor nuevo reemplaza al anterior." type="warning" />
+                                        </Node>
+                                        <Node title="Reglas" colorClass="red">
+                                            <Leaf label="Nombres" detail="Solo letras, números y '_'. No empezar con número." type="info" />
+                                            <Leaf label="Case Sensitive" detail="Distingue entre 'A' y 'a'." type="warning" />
+                                        </Node>
+                                    </Node>
+
+                                    <Node title="Operadores y Orden" iconName="calculator" colorClass="purple" defaultOpen={true}>
+                                        <Node title="Agrupación" iconName="info" colorClass="indigo" defaultOpen={true}>
+                                            <Leaf label="Paréntesis ( )" detail="Forzar orden específico." code="(3 + 2) * 5" type="bolt" />
+                                        </Node>
+                                        <Node title="Aritméticos" colorClass="purple">
+                                            <Leaf label="Matemáticas" detail="+, -, *, /, //, %, **" />
+                                        </Node>
+                                        <Node title="Relacionales" colorClass="purple">
+                                            <Leaf label="Comparación" detail=">, <, ==, !=, >=, <=" />
+                                        </Node>
+                                        <Node title="Lógicos" colorClass="purple">
+                                            <Leaf label="Lógica" detail="and, or, not" />
+                                        </Node>
+                                    </Node>
+                                </div>
+                            </div>
+
+                            <div className="mt-12 bg-white p-8 rounded-3xl border border-slate-200 shadow-xl relative">
+                                <h3 className="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                                    <Icon name="zap" className="text-yellow-500" /> 
+                                    Precedencia: ¿Cómo "piensa" Python?
+                                </h3>
+                                <p className="text-sm text-slate-600 mb-8 max-w-2xl">
+                                    Jerarquía interna que utiliza Python para decidir qué operación resolver primero:
+                                </p>
+                                
+                                <div className="space-y-4">
+                                    <div className="flex items-start gap-4 p-4 bg-indigo-50 rounded-2xl border border-indigo-100">
+                                        <div className="bg-indigo-600 text-white font-bold rounded-lg w-8 h-8 flex items-center justify-center shrink-0">1</div>
+                                        <div>
+                                            <h4 className="font-bold text-indigo-900 text-sm">Paréntesis ( )</h4>
+                                            <p className="text-xs text-indigo-700 mt-1">Máxima prioridad. Control manual del programador.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start gap-4 p-4 bg-purple-50 rounded-2xl border border-purple-100">
+                                        <div className="bg-purple-600 text-white font-bold rounded-lg w-8 h-8 flex items-center justify-center shrink-0">2</div>
+                                        <div>
+                                            <h4 className="font-bold text-purple-900 text-sm">Potencias **</h4>
+                                            <p className="text-xs text-purple-700 mt-1">Se resuelven antes que las multiplicaciones.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start gap-4 p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                                        <div className="bg-blue-600 text-white font-bold rounded-lg w-8 h-8 flex items-center justify-center shrink-0">3</div>
+                                        <div>
+                                            <h4 className="font-bold text-blue-900 text-sm">Multiplicación / División</h4>
+                                            <p className="text-xs text-blue-700 mt-1">Incluye // y %. Van antes que sumas y restas.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start gap-4 p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                                        <div className="bg-emerald-600 text-white font-bold rounded-lg w-8 h-8 flex items-center justify-center shrink-0">4</div>
+                                        <div>
+                                            <h4 className="font-bold text-emerald-900 text-sm">Relacionales</h4>
+                                            <p className="text-xs text-emerald-700 mt-1">Comparaciones que devuelven True/False.</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-start gap-4 p-4 bg-orange-50 rounded-2xl border border-orange-100">
+                                        <div className="bg-orange-600 text-white font-bold rounded-lg w-8 h-8 flex items-center justify-center shrink-0">5</div>
+                                        <div>
+                                            <h4 className="font-bold text-orange-900 text-sm">Lógicos</h4>
+                                            <p className="text-xs text-orange-700 mt-1">Orden interno: not > and > or.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <footer className="mt-12 text-center text-slate-400 text-xs italic">
+                            "Entender la precedencia es la diferencia entre que tu código funcione y que tu código tenga sentido."
+                        </footer>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
